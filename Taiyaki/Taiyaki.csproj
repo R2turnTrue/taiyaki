@@ -1,0 +1,69 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net9.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+    
+    <PropertyGroup>
+        <IsWasm>true</IsWasm>
+    </PropertyGroup>
+    
+    <ItemGroup>
+        <PackageReference Include="Silk.NET" Version="2.22.0" />
+        <PackageReference Include="Silk.NET.OpenGL" Version="2.22.0" />
+        
+        <Reference Include="SDL3-CS">
+            <HintPath>..\libs\SDL3-CS.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+    
+    <PropertyGroup Condition="'$(IsWasm)' == 'true'">
+        <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+
+        <DefineConstants>$(DefineConstants);WASM</DefineConstants>
+
+        <WasmMainJSPath>main.js</WasmMainJSPath>
+        <InvariantGlobalization>true</InvariantGlobalization>
+
+        <!-- Trimming / AOT -->
+        <EnableAggressiveTrimming>true</EnableAggressiveTrimming>
+        <PublishTrimmed>true</PublishTrimmed>
+        <TrimMode>full</TrimMode>
+
+        <RunAOTCompilation>true</RunAOTCompilation>
+        <WasmBuildNative>true</WasmBuildNative>
+        <WasmNativeStrip>true</WasmNativeStrip>
+        <WasmAllowUndefinedSymbols>true</WasmAllowUndefinedSymbols>
+    </PropertyGroup>
+    
+    <ItemGroup Condition="'$(IsWasm)' == 'true'">
+        <WasmExtraFilesToDeploy Include="index.html" />
+        <WasmExtraFilesToDeploy Include="main.js" />
+        <NativeFileReference Include="native/libSDL3.a" />
+    </ItemGroup>
+    
+    <PropertyGroup Condition="'$(IsWasm)' == 'true' And '$(Configuration)' == 'Debug'">
+        <WasmEmitSymbolMap>true</WasmEmitSymbolMap>
+        <EmccFlags>
+            -sUSE_SDL=3
+            -sVERBOSE=1
+            -O2
+            -g3
+            -sINITIAL_MEMORY=128MB
+            -sMAXIMUM_MEMORY=2048MB
+            -sALLOW_MEMORY_GROWTH=1
+            -lexports.js
+        </EmccFlags>
+    </PropertyGroup>
+    
+    <PropertyGroup Condition="'$(IsWasm)' == 'true' And '$(Configuration)' == 'Release'">
+        <EmccFlags>
+            -sUSE_SDL=3
+            -O3
+            -lexports.js
+        </EmccFlags>
+    </PropertyGroup>
+
+</Project>
